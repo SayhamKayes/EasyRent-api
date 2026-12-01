@@ -16,6 +16,24 @@ CATEGORIES = [
     ("Van", "van", "Spacious multi-passenger touring vans for group travel."),
 ]
 
+CLOUDINARY_IMAGES = {
+    "electric": "https://res.cloudinary.com/dhxmgl25b/image/upload/v1796156308/car_electric_sedan_1796148460285_nvww8w.jpg",
+    "suv": "https://res.cloudinary.com/dhxmgl25b/image/upload/v1796156308/car_luxury_suv_1796148458327_h0zpsk.jpg",
+    "sports": "https://res.cloudinary.com/dhxmgl25b/image/upload/v1796156308/car_sports_coupe_1796148460714_y5epih.jpg",
+    "sedan": "https://res.cloudinary.com/dhxmgl25b/image/upload/v1796156308/car_executive_sedan_1796148460468_u5zalb.jpg",
+    "luxury": "https://res.cloudinary.com/dhxmgl25b/image/upload/v1796156310/hero_modern_fleet_1796148457674_lgyvlw.jpg",
+    "van": "https://res.cloudinary.com/dhxmgl25b/image/upload/v1796156308/car_adventure_van_1796148464688_fzyyph.jpg",
+}
+
+LEGACY_TO_CLOUDINARY = {
+    "/src/assets/images/car_electric_sedan_1796148460285.jpg": CLOUDINARY_IMAGES["electric"],
+    "/src/assets/images/car_luxury_suv_1796148458327.jpg": CLOUDINARY_IMAGES["suv"],
+    "/src/assets/images/car_sports_coupe_1796148460714.jpg": CLOUDINARY_IMAGES["sports"],
+    "/src/assets/images/car_executive_sedan_1796148460468.jpg": CLOUDINARY_IMAGES["sedan"],
+    "/src/assets/images/hero_modern_fleet_1796148457674.jpg": CLOUDINARY_IMAGES["luxury"],
+    "/src/assets/images/car_adventure_van_1796148464688.jpg": CLOUDINARY_IMAGES["van"],
+}
+
 
 class Command(BaseCommand):
     help = "Seed EasyRent categories, demo owner/client accounts, and sample fleet (idempotent)."
@@ -72,7 +90,7 @@ class Command(BaseCommand):
                         "Pearl-white dual-motor fastback with 402-mile EPA range, panoramic glass "
                         "roof, adaptive air suspension, and Supercharger network access."
                     ),
-                    "image_url": "/src/assets/images/car_electric_sedan_1796148460285.jpg",
+                    "image_url": CLOUDINARY_IMAGES["electric"],
                 },
                 {
                     "category": category_map["suv"],
@@ -89,7 +107,7 @@ class Command(BaseCommand):
                         "Graphite-metallic all-wheel-drive luxury SUV built for Pacific Northwest "
                         "roads, complete with acoustic glass, heated leather seats, and generous luggage capacity."
                     ),
-                    "image_url": "/src/assets/images/car_luxury_suv_1796148458327.jpg",
+                    "image_url": CLOUDINARY_IMAGES["suv"],
                 },
                 {
                     "category": category_map["sports"],
@@ -106,7 +124,7 @@ class Command(BaseCommand):
                         "Featherweight mid-engine grand touring coupe finished in deep cobalt blue. "
                         "Razor-sharp steering and dual-clutch paddles tailored for coastal canyon drives."
                     ),
-                    "image_url": "/src/assets/images/car_sports_coupe_1796148460714.jpg",
+                    "image_url": CLOUDINARY_IMAGES["sports"],
                 },
                 {
                     "category": category_map["sedan"],
@@ -123,7 +141,7 @@ class Command(BaseCommand):
                         "Obsidian-black mild-hybrid inline-six executive sedan pairing effortless "
                         "highway composure with wireless CarPlay, surround cameras, and driver assistance."
                     ),
-                    "image_url": "/src/assets/images/car_executive_sedan_1796148460468.jpg",
+                    "image_url": CLOUDINARY_IMAGES["sedan"],
                 },
                 {
                     "category": category_map["luxury"],
@@ -140,7 +158,7 @@ class Command(BaseCommand):
                         "Flagship silver grand tourer featuring rear-axle steering, Burmester 3D "
                         "surround sound, multicontour lounge seating, and whisper-silent cabin isolation."
                     ),
-                    "image_url": "/src/assets/images/hero_modern_fleet_1796148457674.jpg",
+                    "image_url": CLOUDINARY_IMAGES["luxury"],
                 },
                 {
                     "category": category_map["van"],
@@ -157,7 +175,7 @@ class Command(BaseCommand):
                         "Satin-silver seven-passenger luxury tourer with dual power sliding doors, "
                         "modular captain chairs, tri-zone climate control, and ample ski or luggage storage."
                     ),
-                    "image_url": "/src/assets/images/car_adventure_van_1796148464688.jpg",
+                    "image_url": CLOUDINARY_IMAGES["van"],
                 },
             ]
 
@@ -181,6 +199,9 @@ class Command(BaseCommand):
                     end_date=today + timedelta(days=20),
                     notes="Weekend trip to Snoqualmie.",
                 )
+        else:
+            # Upgrade any previously seeded local asset paths to Cloudinary HTTPS URLs
+            for legacy_path, cloud_url in LEGACY_TO_CLOUDINARY.items():
+                Vehicle.objects.filter(image_url=legacy_path).update(image_url=cloud_url)
 
         self.stdout.write(self.style.SUCCESS("EasyRent seed completed successfully."))
-

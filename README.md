@@ -1,4 +1,4 @@
-# EasyRent — Backend API (Django REST Framework + PostgreSQL)
+# EasyRent | Backend API (Django REST Framework + PostgreSQL)
 
 Standalone REST API backend for the **EasyRent** multi-category vehicle rental marketplace. Built with **Django 5.1**, **Django REST Framework**, **SimpleJWT**, **PostgreSQL**, **WhiteNoise**, and **Gunicorn**, ready for one-click deployment on **Render**.
 

@@ -6,7 +6,7 @@ Configured with Django REST Framework, SimpleJWT, CORS, WhiteNoise, and PostgreS
 import os
 from datetime import timedelta
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -86,16 +86,22 @@ ASGI_APPLICATION = "rental.asgi.application"
 _database_url = os.environ.get("DATABASE_URL", "").strip()
 if _database_url:
     _parsed_db = urlparse(_database_url)
+    _query = parse_qs(_parsed_db.query)
+    _host = _parsed_db.hostname or "127.0.0.1"
+    _sslmode = _query.get("sslmode", [None])[0]
+    if not _sslmode:
+        # Render external URLs (*.render.com) require SSL; internal URLs (dpg-*-a) use prefer
+        _sslmode = "require" if ".render.com" in _host else "prefer"
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": _parsed_db.path.lstrip("/"),
-            "USER": _parsed_db.username or "",
-            "PASSWORD": _parsed_db.password or "",
-            "HOST": _parsed_db.hostname or "127.0.0.1",
+            "NAME": unquote(_parsed_db.path.lstrip("/")),
+            "USER": unquote(_parsed_db.username or ""),
+            "PASSWORD": unquote(_parsed_db.password or ""),
+            "HOST": _host,
             "PORT": str(_parsed_db.port or 5432),
             "CONN_MAX_AGE": 600,
-            "OPTIONS": {"sslmode": "require"} if not DEBUG else {},
+            "OPTIONS": {"sslmode": _sslmode},
         }
     }
 else:

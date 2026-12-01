@@ -82,16 +82,31 @@ TEMPLATES = [
 WSGI_APPLICATION = "rental.wsgi.application"
 ASGI_APPLICATION = "rental.asgi.application"
 
-# PostgreSQL Database Configuration (supports Render DATABASE_URL or individual POSTGRES_* vars)
+# PostgreSQL Database Configuration (Neon Tech / Render DATABASE_URL or local POSTGRES_* vars)
 _database_url = os.environ.get("DATABASE_URL", "").strip()
 if _database_url:
+    if not _database_url.startswith(("postgres://", "postgresql://")):
+        raise RuntimeError(
+            "Invalid DATABASE_URL. Paste a valid postgresql://... connection string "
+            "(for example from Neon Tech or Render PostgreSQL)."
+        )
     _parsed_db = urlparse(_database_url)
     _query = parse_qs(_parsed_db.query)
-    _host = _parsed_db.hostname or "127.0.0.1"
+    _host = _parsed_db.hostname or ""
+    if not _host:
+        raise RuntimeError("DATABASE_URL is missing a valid database hostname.")
+
     _sslmode = _query.get("sslmode", [None])[0]
     if not _sslmode:
-        # Render external URLs (*.render.com) require SSL; internal URLs (dpg-*-a) use prefer
-        _sslmode = "require" if ".render.com" in _host else "prefer"
+        # Neon Tech and remote cloud Postgres require SSL; local hosts do not
+        _is_local = _host in ("localhost", "127.0.0.1", "::1")
+        _sslmode = "prefer" if _is_local else "require"
+
+    _db_options = {"sslmode": _sslmode}
+    _pg_options = _query.get("options", [None])[0]
+    if _pg_options:
+        _db_options["options"] = _pg_options
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -100,8 +115,10 @@ if _database_url:
             "PASSWORD": unquote(_parsed_db.password or ""),
             "HOST": _host,
             "PORT": str(_parsed_db.port or 5432),
-            "CONN_MAX_AGE": 600,
-            "OPTIONS": {"sslmode": _sslmode},
+            "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
+            "DISABLE_SERVER_SIDE_CURSORS": "-pooler" in _host,
+            "OPTIONS": _db_options,
         }
     }
 else:

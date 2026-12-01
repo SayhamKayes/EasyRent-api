@@ -1,9 +1,3 @@
-databases:
-  - name: easyrent-db
-    databaseName: easyrent_db
-    user: easyrent_user
-    plan: free
-
 services:
   - type: web
     name: easyrent-backend
@@ -21,12 +15,9 @@ services:
         generateValue: true
       - key: DJANGO_ALLOWED_HOSTS
         sync: false
+      - key: DATABASE_URL
+        sync: false
       - key: CORS_ALLOWED_ORIGINS
         sync: false
       - key: CSRF_TRUSTED_ORIGINS
         sync: false
-      - key: DATABASE_URL
-        fromDatabase:
-          name: easyrent-db
-          property: connectionString
-

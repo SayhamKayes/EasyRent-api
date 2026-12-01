@@ -8,7 +8,7 @@ Standalone REST API backend for the **EasyRent** multi-category vehicle rental m
 
 - **Framework**: Django 5.1, Django REST Framework 3.15
 - **Authentication**: `djangorestframework-simplejwt` (Bearer JWT tokens, custom email-based `User` model with `owner` / `client` roles)
-- **Database**: PostgreSQL (`psycopg2-binary`, supports Render `DATABASE_URL` or `POSTGRES_*` env vars)
+- **Database**: PostgreSQL via **Neon Tech** (serverless, SSL + PgBouncer pooler ready) or local PostgreSQL (`psycopg2-binary`)
 - **Filtering & Search**: `django-filter`, DRF `SearchFilter` & `OrderingFilter`
 - **CORS & Static**: `django-cors-headers`, `whitenoise`
 - **Production WSGI Server**: `gunicorn`
